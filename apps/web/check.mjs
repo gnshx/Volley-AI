@@ -58,6 +58,27 @@ try {
   const counts = await p.locator("tbody td").allTextContents();
   if (counts.join() !== "1,0,0,0,0,0") throw Error(counts.join());
   await p.getByText("Check contact", { exact: false }).waitFor();
+  await p.click("summary");
+  await p.fill("[name=match]", "test01");
+  await p.fill("[name=venue]", "gym01");
+  await p.selectOption("[name=split]", "validation");
+  await p.check("[name=reviewed]");
+  await click("Download JSON labels");
+  if (await p.locator("[name=permission]").evaluate((el) => el.validity.valid))
+    throw Error("Permission missing");
+  await p.check("[name=permission]");
+  const pending = p.waitForEvent("download");
+  await click("Download JSON labels");
+  const file = await pending;
+  const raw = (await import("node:fs")).readFileSync(await file.path(), "utf8");
+  const labels = JSON.parse(raw);
+  if (
+    labels.events.length !== 1 ||
+    labels.events[0].kind !== "Serve" ||
+    raw.includes("Check contact") ||
+    !labels.trainingPermission
+  )
+    throw Error("Incorrect label export");
   const pdf = await p.pdf();
   if (pdf.length < 1000) throw Error("Empty report");
   await p.setViewportSize({ width: 375, height: 812 });

@@ -287,3 +287,15 @@ th {
     break-inside: avoid;
   }
 }
+.labels summary {
+  cursor: pointer;
+  color: #c5f467;
+}
+.labels form {
+  margin-top: 16px;
+}
+@media print {
+  .labels {
+    display: none;
+  }
+}

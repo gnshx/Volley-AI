@@ -6,7 +6,7 @@
 | Private library | Local browser sessions, PostgreSQL, limited MP4 upload and playback | Introduce persistent accounts, organization roles, migrations, deletion and retention tests before athlete footage |
 | Review | Manual labels, player and team search, revision history, undo and rally playback | Test full-match navigation, frame-accurate stepping and interleaved reviewers |
 | Processing | Synchronous FFmpeg motion scan | Move jobs to a bounded queue and verify retry, cancellation and recovery from worker failure |
-| Models | Synthetic TPU training script | Verify device metrics, clear dataset rights, double-label samples and freeze match and venue splits before training |
+| Models | Consent-gated label export, offline CPU spotting baseline and synthetic TPU script | Verify device metrics, clear dataset rights, double-label samples and freeze match and venue splits before training |
 | Reporting | Confirmed counts, sample sizes, media links and browser PDF | Store immutable report versions and test links with authenticated recipients |
 | Pilot | Synthetic workflow tested | Measure review time, false positives and corrections with an authorized match before offering a paid pilot |
 | Expansion | Manual player labels | Validate tracking and court calibration before adding location maps, player profiles, opposition analytics and evidence-based assistant queries |

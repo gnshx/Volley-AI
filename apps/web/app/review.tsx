@@ -1,3 +1,4 @@
+import ExportLabels from "./export";
 import { useState, useEffect, useRef } from "react";
 
 type Tag = {
@@ -502,6 +503,17 @@ export default function Review({
             Counts cover confirmed annotations only. Links require this browser
             session. Outcomes are unrecorded.
           </p>
+          <ExportLabels
+            source={url.split("/").pop()!}
+            duration={max}
+            events={confirmed}
+            incomplete={tags.some(
+              (t) =>
+                t.kind !== "Rally" &&
+                (t.state === "Pending" ||
+                  (t.kind === "Unknown" && t.state === "Confirmed")),
+            )}
+          />
         </section>
       )}
     </>
