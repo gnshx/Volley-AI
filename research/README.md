@@ -33,3 +33,23 @@ Evaluation sorts timestamps within each recording and class, pairing contacts on
 ### Integration check
 
 Run the repository pytest suite. ml/test_events.py generates two eight-second FFmpeg testsrc2 clips at 15 and 16 fps with artificial labels at 1500 and 5500 ms. The test checks a 27-value centroid and support counts while leaving test video absent to detect accidental test decoding. Synthetic fixtures verify plumbing only. No volleyball accuracy has been measured.
+
+## CUDA run rtx3060-4146596
+
+Source commit 4146596b66f638abe8d69d8c9e5a4824885173c0. Run from a clean checkout using PyTorch 2.11.0+cu128 on an RTX 3060.
+
+    d=artifacts/rtx3060-4146596
+    python -m ml.temporal --synthetic --output "$d"
+    git rev-parse HEAD > "$d/commit.txt"
+    git archive --format=tar.gz -o "$d/source.tar.gz" HEAD
+    (cd "$d" && sha256sum temporal.pt metrics.json commit.txt source.tar.gz > SHA256SUMS)
+
+Seed 42, 6,144 synthetic training windows and 1,536 validation windows. Two temporal convolutions process nine samples of three motion channels. AdamW used a 0.003 learning rate and batches of 256 for six epochs. GPU training and validation took 2.178 seconds with 26,626,048 peak bytes allocated by PyTorch. Validation loss fell from 0.015630 after epoch one to 0.000728 after epoch six. Reloaded logits matched. The 100% classification result measures artificial direction signals only. It provides no estimate of serve or attack detection on real video.
+
+Checkpoint SHA-256 is cd5bcb69ba1540f7325056c0da6675c139f2a7a9e6c5a0afb0f33ce88184dd51. The private backup host verified all four files against SHA256SUMS and listed the source archive successfully. To back up a new run from a workstation with SSH access to the backup host, use
+
+    ssh "$BACKUP_HOST" "bash -s -- $GPU_HOST $RUN_ID" < scripts/backup-run.sh
+
+Use trusted SSH aliases and a fresh run ID. The script expects the GPU checkout at ~/workspace/Volley-AI and stores verified bundles under ~/VolleyAI-backups/artifacts on the backup host. For a restore, verify SHA256SUMS before extracting source.tar.gz into an empty directory. No videos, labels, credentials or database contents are copied.
+
+For approved local datasets omit --synthetic and use a new output directory. This requires FFmpeg on PATH and the manifest layout above. The CUDA head measures window classification only. The CPU baseline separately scores time-localized events.
