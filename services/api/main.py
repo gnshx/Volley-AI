@@ -1,3 +1,9 @@
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+
 import json
 import os
 import secrets
@@ -92,3 +98,68 @@ def playback(key: str, request: Request):
         raise HTTPException(404)
     return FileResponse(media / (found + ".mp4"), media_type="video/mp4",
                         headers={"Cache-Control": "private, no-store"})
+
+
+class Action(BaseModel):
+    id: UUID
+    revision: int = Field(ge=0)
+    kind: Literal["Serve", "Attack", "Rally", "Unknown"]
+    team: Literal["Home", "Away", "Both"]
+    ms: int = Field(ge=0)
+    end: int | None = None
+    player: str = Field(default="", max_length=32)
+    note: str = Field(default="", max_length=500)
+    state: Literal["Pending", "Confirmed", "Rejected", "Deleted"]
+
+
+with db.begin() as conn:
+    conn.execute(text("""CREATE TABLE IF NOT EXISTS revisions (
+        match_id varchar(32) REFERENCES matches(id) ON DELETE CASCADE,
+        event_id uuid, revision integer, payload jsonb NOT NULL,
+        recorded timestamptz DEFAULT now(), PRIMARY KEY(match_id,event_id,revision))"""))
+
+
+def owned(conn, key, request):
+    duration = conn.scalar(text(
+        "SELECT duration FROM matches WHERE id=:i AND workspace=:w"
+    ), dict(i=key, w=request.cookies.get("volley")))
+    if duration is None:
+        raise HTTPException(404)
+    return round(duration * 1000)
+
+
+@app.get("/api/v1/matches/{key}/history")
+def history(key: str, request: Request):
+    with db.connect() as conn:
+        owned(conn, key, request)
+        return list(conn.scalars(text(
+            "SELECT payload FROM revisions WHERE match_id=:i ORDER BY recorded, revision"
+        ), dict(i=key)))
+
+
+@app.post("/api/v1/matches/{key}/events")
+def revise(key: str, action: Action, request: Request):
+    with db.begin() as conn:
+        duration = owned(conn, key, request)
+        if action.ms > duration:
+            raise HTTPException(422, "Event outside recording.")
+        if action.kind == "Rally":
+            if action.team != "Both" or action.end is None or not action.ms < action.end <= duration:
+                raise HTTPException(422, "Set a rally end after the start within this recording.")
+        elif action.end is not None or action.team == "Both":
+            raise HTTPException(422, "Select a team for this action.")
+        args = dict(i=key, e=action.id)
+        current = conn.scalar(text(
+            "SELECT max(revision) FROM revisions WHERE match_id=:i AND event_id=:e"
+        ), args) or 0
+        if action.revision != current:
+            raise HTTPException(409, "Event changed. Reload to see the latest revision.")
+        action.revision += 1
+        saved = conn.scalar(text("""
+            INSERT INTO revisions(match_id,event_id,revision,payload)
+            VALUES (:i,:e,:r,CAST(:p AS jsonb))
+            ON CONFLICT DO NOTHING RETURNING revision
+        """), dict(**args, r=action.revision, p=action.model_dump_json()))
+        if not saved:
+            raise HTTPException(409, "Concurrent edit. Reload and try again.")
+        return action

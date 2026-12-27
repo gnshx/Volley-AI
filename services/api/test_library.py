@@ -30,6 +30,19 @@ def test_library(tmp_path, monkeypatch):
     assert created.status_code == 201, created.text
     key = created.json()["id"]
     try:
+        endpoint = f"{base}/{key}"
+        event = dict(id="10000000-0000-4000-a000-000000000001", revision=0,
+                     ms=300, kind="Serve", team="Home", state="Pending")
+        assert other.get(endpoint+"/history").status_code == 404
+        assert other.post(endpoint+"/events", json=event).status_code == 404
+        def save(**updates):
+            return client.post(endpoint+"/events", json={**event, **updates})
+        assert save(ms=999999).status_code == 422
+        assert save(kind="Rally", team="Both", end=100).status_code == 422
+        assert save().json()["revision"] == 1
+        assert save().status_code == 409
+        assert save(revision=1, state="Confirmed").json()["revision"] == 2
+        assert len(client.get(endpoint+"/history").json()) == 2
         url = f"{base}/{key}/video"
         assert client.get(base).json()[0]["id"] == key
         assert other.get(base).json() == []
