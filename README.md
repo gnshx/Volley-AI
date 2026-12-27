@@ -55,3 +55,7 @@ Choose a match or upload a test recording. Click Serve, Attack or Rally to start
 Find motion creates pending rally suggestions. Play a rally by clicking its time. Edit to confirm, correct, reject or delete. Undo reverses manual saves during the current review session. Revision history persists across reloads. Open Match report to print or save a PDF. Video evidence depends on the local server and original browser cookie.
 
 See [phase status](docs/ROADMAP.md) for remaining work.
+
+## Accelerator training
+
+See the [GPU and TPU runbook](docs/TRAINING.md) for the offline check, required labels, dataset preparation, training, private Kaggle jobs, evaluation, pending predictions and backups.

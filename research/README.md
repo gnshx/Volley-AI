@@ -53,3 +53,9 @@ Checkpoint SHA-256 is cd5bcb69ba1540f7325056c0da6675c139f2a7a9e6c5a0afb0f33ce881
 Use trusted SSH aliases and a fresh run ID. The script expects the GPU checkout at ~/workspace/Volley-AI and stores verified bundles under ~/VolleyAI-backups/artifacts on the backup host. For a restore, verify SHA256SUMS before extracting source.tar.gz into an empty directory. No videos, labels, credentials or database contents are copied.
 
 For approved local datasets omit --synthetic and use a new output directory. This requires FFmpeg on PATH and the manifest layout above. The CUDA head measures window classification only. The CPU baseline separately scores time-localized events.
+
+## Shared event pipeline check, gpu-33f3b94
+
+The [training runbook](../docs/TRAINING.md) covers CPU, GPU and TPU commands. At commit 33f3b94 the RTX 3060 ran the shared MLP using PyTorch 2.11.0+cu128 and CUDA 12.8, seed 42, 20 epochs, batch 256, 128 hidden units and learning rate 0.02. Synthetic-v1 supplied 520 eligible windows per training and validation split. The training loop including validation and checkpoint writes took 0.462 seconds. Best balanced validation loss was 0.002716 at epoch 20. JAX 0.12.2 on CPU produced the same rounded loss. This exercise checked synthetic patterns only.
+
+Checkpoint 8db60bff39b0bbd4bb2cf3a10fb88367cc1c30b53959805f040ed21160441c6b was backed up as gpu-33f3b94 with metrics, validation results, source and commit. Five checksums verified. The generated Kaggle kernel compiled offline. TPU hardware performance is unverified.

@@ -48,3 +48,12 @@ def test_real_pipeline_and_permissions(tmp_path):
     shutil.copy(tmp_path/("0"*32+".mp4"), tmp_path/("1"*32+".mp4"))
     with pytest.raises(ValueError, match="Duplicate video"):
         pipeline.prepare(args)
+    pytest.importorskip("jax")
+    cfg = json.loads(Path("configs/events.json").read_text())
+    cfg["epochs"] = 2
+    run = tmp_path/"fixture-run"
+    pipeline.accelerator.fit(args.data/"windows.npz", run, "cpu", cfg)
+    model = pipeline.restore(run/"model.npz")
+    video = tmp_path / ("0"*32 + ".mp4")
+    predictions = pipeline.spot(model, np.asarray(pipeline.features(video), dtype="float32"))
+    assert all(p["state"] == "Pending" and 0 <= p["ms"] < 8000 for p in predictions)

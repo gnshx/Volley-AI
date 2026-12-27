@@ -1,0 +1,4 @@
+# Python 3.12. Install FFmpeg separately. CUDA and TPU use their own runtimes.
+numpy==2.5.5
+jax==0.12.2
+pytest>=8,<10
