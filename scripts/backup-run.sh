@@ -10,7 +10,13 @@ mkdir -p "$root"
 cd "$root"
 [[ ! -e $run ]] || { echo "Backup already exists" >&2; exit 1; }
 stage=$(mktemp -d .incoming.XXXXXXXX)
-ssh -n -o BatchMode=yes -- "$host" "cd ~/workspace/Volley-AI/artifacts/$run && tar cf - temporal.pt metrics.json commit.txt source.tar.gz SHA256SUMS" |
+ssh -n -o BatchMode=yes -- "$host" "set -e; cd ~/workspace/Volley-AI/artifacts/$run; if test -f model.npz; then
+    set -- model.npz
+    for f in validation.json test.json; do
+      if grep -q \"  \$f\$\" SHA256SUMS; then set -- \"\$@\" \"\$f\"; fi
+    done
+  else set -- temporal.pt; fi
+  tar cf - \"\$@\" metrics.json commit.txt source.tar.gz SHA256SUMS" |
   tar xf - -C "$stage" --no-same-owner --no-same-permissions
 (cd "$stage" && sha256sum --check --strict SHA256SUMS && tar tzf source.tar.gz >/dev/null)
 mv -T "$stage" "$run"

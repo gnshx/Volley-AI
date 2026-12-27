@@ -10,3 +10,4 @@ node_modules/
 *.onnx
 *.tsbuildinfo
 next-env.d.ts
+*.npz
