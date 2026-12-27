@@ -1,0 +1,11 @@
+artifacts/
+.env*
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+.next/
+*.mp4
+*.pt
+*.onnx
+*.tsbuildinfo
