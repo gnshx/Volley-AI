@@ -154,6 +154,30 @@ export default function Review({
       lock(false);
     }
   }
+  const [status, message] = useState("");
+  async function scan() {
+    lock(true);
+    warn("");
+    message("Scanning for motion…");
+    try {
+      const r = await fetch(url + "/scan", {
+        method: "POST",
+        credentials: "include",
+        headers: { "X-Volley": "scan" },
+      });
+      if (!r.ok) throw Error();
+      const rows: Tag[] = await r.json();
+      setHistory(rows);
+      message(
+        "Scan complete. Check pending rally boundaries before confirming.",
+      );
+    } catch {
+      message("");
+      warn("Scan failed. Try again with a shorter clip.");
+    } finally {
+      lock(false);
+    }
+  }
   const last = undo.at(-1);
   return (
     <>
@@ -226,6 +250,16 @@ export default function Review({
                 >
                   Undo
                 </button>
+              </div>
+              <div>
+                <button
+                  className="sub"
+                  disabled={busy || !!draft}
+                  onClick={scan}
+                >
+                  Find motion · Rally suggestions
+                </button>
+                <p role="status">{status}</p>
               </div>
             </div>
           </section>

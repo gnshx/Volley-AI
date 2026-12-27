@@ -1,5 +1,6 @@
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid5
+from services.worker.motion import scan
 
 from pydantic import BaseModel, Field
 
@@ -163,3 +164,25 @@ def revise(key: str, action: Action, request: Request):
         if not saved:
             raise HTTPException(409, "Concurrent edit. Reload and try again.")
         return action
+
+
+@app.post("/api/v1/matches/{key}/scan")
+def motion(key: str, request: Request):
+    if request.headers.get("x-volley") != "scan":
+        raise HTTPException(403)
+    with db.connect() as conn:
+        duration = owned(conn, key, request)
+    try:
+        windows = scan(media / (key + ".mp4"), duration)
+    except subprocess.SubprocessError:
+        raise HTTPException(422, "Motion scan failed. Try a shorter clip.")
+    with db.begin() as conn:
+        for start, end in windows:
+            tag = Action(id=uuid5(UUID(key), f"motion-v1/{start}/{end}"), revision=1,
+                         ms=start, end=end, team="Both", kind="Rally", state="Pending",
+                         note="Motion v1 · Check both boundaries")
+            conn.execute(text("""
+                INSERT INTO revisions(match_id,event_id,revision,payload)
+                VALUES (:i,:e,1,CAST(:p AS jsonb)) ON CONFLICT DO NOTHING
+            """), dict(i=key, e=tag.id, p=tag.model_dump_json()))
+    return history(key, request)

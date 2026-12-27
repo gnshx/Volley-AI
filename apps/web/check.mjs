@@ -48,6 +48,12 @@ try {
   await click("Undo");
   await p.locator(".link").filter({ hasText: "Serve" }).waitFor();
   await p.reload();
+  for (let i = 0; i < 2; i++) {
+    await click("Find motion · Rally suggestions");
+    await p.getByText(/Scan complete/).waitFor();
+  }
+  if ((await p.locator(".link").filter({ hasText: "Rally" }).count()) !== 1)
+    throw Error("Expected one motion window");
   await click("Match report ↗");
   const counts = await p.locator("tbody td").allTextContents();
   if (counts.join() !== "1,0,0,0,0,0") throw Error(counts.join());

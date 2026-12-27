@@ -52,3 +52,10 @@ def test_library(tmp_path, monkeypatch):
     finally:
         with main.db.begin() as conn:
             conn.execute(text("DELETE FROM matches WHERE id=:i"), {"i": key})
+
+
+def test_motion_windows():
+    from services.worker.motion import intervals
+    assert not list(intervals([0, 0, 40, 0], 1000))
+    scores = [3]*6 + [0]*4 + [3]*3 + [0] + [3]*3
+    assert list(intervals(scores, 4200)) == [(0, 1750), (2250, 4200)]
