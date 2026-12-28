@@ -59,3 +59,15 @@ For approved local datasets omit --synthetic and use a new output directory. Thi
 The [training runbook](../docs/TRAINING.md) covers CPU, GPU and TPU commands. At commit 33f3b94 the RTX 3060 ran the shared MLP using PyTorch 2.11.0+cu128 and CUDA 12.8, seed 42, 20 epochs, batch 256, 128 hidden units and learning rate 0.02. Synthetic-v1 supplied 520 eligible windows per training and validation split. The training loop including validation and checkpoint writes took 0.462 seconds. Best balanced validation loss was 0.002716 at epoch 20. JAX 0.12.2 on CPU produced the same rounded loss. This exercise checked synthetic patterns only.
 
 Checkpoint 8db60bff39b0bbd4bb2cf3a10fb88367cc1c30b53959805f040ed21160441c6b was backed up as gpu-33f3b94 with metrics, validation results, source and commit. Five checksums verified. The generated Kaggle kernel compiled offline. TPU hardware performance is unverified.
+
+## Rally frame classification, rally-4dfb673
+
+Research only. The [GYdevy archive](https://huggingface.co/datasets/GYdevy/volleyball_rally_no_rally/tree/25a955193a1d84ef1c52abb21da142533b833cfb) matched the SHA-256 pinned in ml/rally.py. Use commit 4dfb673, Pillow 12.3.0, PyTorch 2.11.0+cu128 and a fresh output directory.
+
+    python -m ml.rally --out artifacts/rally-4dfb673
+
+The RTX 3060 trained a four-layer convolutional classifier on 7,998 frames from matches 1–4 and 7–11. Validation used 1,908 frames from matches 13 and 14. Matches 15 and 16 remain unevaluated. No exact duplicate resized inputs were found in the training and validation sets. This split controls filename match IDs only. Venue separation and independence of neighboring validation frames are unverified.
+
+Seed 42, AdamW at 0.001, 128 frames per batch, 160 × 90 RGB input, random horizontal flips. Training, validation and reload took 7.28 seconds after input preparation. Epoch 9 of 10 minimized validation cross-entropy at 0.5420. Reloaded checkpoint results were 850 true positives, 319 false positives, 635 true negatives and 104 false negatives. Validation accuracy was 77.83% and rally F1 was 0.8008. Epoch accuracy ranged from 51.68% to 77.83%. The model needs more validation before deployment. These numbers measure frame classification only. No boundary timing or serve and attack metrics were measured.
+
+The private GPU and tailnet copies of rally-4dfb673/rally.pt share SHA-256 70b4e3459f6965f980d647560f6957f5c7c1969d27a68346c0ad422a0e774dbd. Both bundles include the source archive, metrics, commit and checksums.

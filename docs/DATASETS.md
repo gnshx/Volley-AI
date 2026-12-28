@@ -34,3 +34,9 @@ For the three image sets the Kaggle metadata lists CC BY-SA 4.0 while the packag
 - The optional older Dlib tracks returned a Google Drive quota page and the Faster R-CNN outputs returned a scan warning. Neither response was accepted as data.
 
 These downloads do not supply fully reviewed fixed-camera matches in VolleyAI's label schema. Do not treat unlabeled windows as background. Review dataset-specific splits, time bases, consent and event definitions before writing adapters. See TRAINING.md for the required schema.
+
+## Completion audit, 2026-12-28
+
+All ten expected archive inventories are present. The three SportsMOT splits have 15 training, 15 validation and 50 test volleyball sequences. The combined IDs exactly match the 80-entry publisher list. The activity ZIP passed extraction CRC checks and yielded 212,795 files.
+
+Run python3 index-volleyball.py in the private dataset directory to regenerate activity/index.jsonl and activity/coverage.json. All 4,830 center frames across the eight group categories have matching image, ball, manual tracking, person detection and action detection paths. The combined archive supplied the detection files missing from the direct Drive download. Path coverage does not establish annotation correctness. No pickle was loaded. The VNL link still returns HTTP 403. The Zenodo archive still needs an authorized password.
