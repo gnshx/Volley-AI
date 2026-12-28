@@ -15,6 +15,7 @@ ssh -n -o BatchMode=yes -- "$host" "set -e; cd ~/workspace/Volley-AI/artifacts/$
     for f in validation.json test.json; do
       if grep -q \"  \$f\$\" SHA256SUMS; then set -- \"\$@\" \"\$f\"; fi
     done
+  elif test -f rally.pt; then set -- rally.pt
   else set -- temporal.pt; fi
   tar cf - \"\$@\" metrics.json commit.txt source.tar.gz SHA256SUMS" |
   tar xf - -C "$stage" --no-same-owner --no-same-permissions
